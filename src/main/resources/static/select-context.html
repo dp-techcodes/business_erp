@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP — Scope Configuration</title>
+<style>
+  :root {
+    --ink: #16202b; --ink-soft: #4c5b6b; --paper: #f6f7f9; --panel: #ffffff;
+    --line: #e2e6ea; --brand: #2f5d50; --brand-dark: #1f4238; --accent: #d8a24a; --danger: #b3432b;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+      --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --accent: #e6b969;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+    --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --accent: #e6b969;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Inter", Roboto, sans-serif;
+    background: var(--paper); color: var(--ink);
+    min-height: 100%; display: flex;
+  }
+  .stage { display: grid; grid-template-columns: 1.05fr 1fr; width: 100%; min-height: 100vh; }
+  @media (max-width: 780px) { .stage { grid-template-columns: 1fr; } .brand { display: none; } }
+  .brand {
+    background: linear-gradient(160deg, #0d1117, #1c2430);
+    color: #f4f2ea;
+    padding: 3.5rem 3rem;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    position: relative; overflow: hidden;
+  }
+  .brand::after {
+    content: ""; position: absolute; right: -6rem; bottom: -6rem;
+    width: 22rem; height: 22rem; border-radius: 50%; border: 1px solid rgba(244,242,234,0.12);
+  }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.15em; color: rgba(244,242,234,0.6); margin-bottom: 0.6rem; }
+  .welcome-name { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.6rem; text-transform: uppercase; }
+  .subline { font-size: 0.85rem; letter-spacing: 0.08em; color: rgba(244,242,234,0.55); }
+
+  .form-side { display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; }
+  .card { width: 100%; max-width: 24rem; }
+
+  .user-card {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.9rem 1.1rem; margin-bottom: 1.8rem;
+  }
+  .user-name { font-weight: 700; font-size: 0.95rem; }
+  .user-sub { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.1rem; }
+  button.logout-icon {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    border: none; color: var(--danger); border-radius: 8px;
+    width: 2.1rem; height: 2.1rem; cursor: pointer; font-size: 1rem;
+  }
+  button.logout-icon:hover { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+
+  h1 { font-size: 1.4rem; margin: 0 0 0.3rem; }
+  p.sub { margin: 0 0 1.8rem; color: var(--ink-soft); font-size: 0.9rem; }
+
+  label {
+    display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--ink-soft); margin-bottom: 0.4rem; text-transform: uppercase;
+  }
+  .field { margin-bottom: 1.2rem; }
+  select {
+    width: 100%; padding: 0.7rem 0.85rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--ink); font-size: 0.97rem;
+  }
+  select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  button.submit {
+    width: 100%; padding: 0.78rem; border: none; border-radius: 8px;
+    background: var(--brand); color: #fff; font-size: 0.98rem; font-weight: 600; cursor: pointer;
+  }
+  button.submit:hover { background: var(--brand-dark); }
+  button.submit:disabled { opacity: 0.6; cursor: progress; }
+
+  .msg { margin-top: 1rem; padding: 0.65rem 0.8rem; border-radius: 8px; font-size: 0.88rem; display: none; }
+  .msg.error { display: block; background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="brand">
+    <div class="eyebrow">WELCOME BACK,</div>
+    <div class="welcome-name" id="welcomeName">USER</div>
+    <div class="subline">SELECT YOUR WORKING SCOPE TO CONTINUE</div>
+  </div>
+
+  <div class="form-side">
+    <div class="card">
+      <div class="user-card">
+        <div>
+          <div class="user-name" id="userName">—</div>
+          <div class="user-sub">Signed in</div>
+        </div>
+        <button class="logout-icon" id="logoutBtn" title="Log out">⏻</button>
+      </div>
+
+      <h1>Scope Configuration</h1>
+      <p class="sub">Define which company, depot, and year you're working in for this session.</p>
+
+      <form id="selectForm">
+        <div class="field">
+          <label for="companySelect">Entity / Company</label>
+          <select id="companySelect"></select>
+        </div>
+        <div class="field">
+          <label for="depotSelect">Depot</label>
+          <select id="depotSelect" disabled></select>
+        </div>
+        <div class="field">
+          <label for="yearSelect">Financial Year</label>
+          <select id="yearSelect" disabled></select>
+        </div>
+        <button type="submit" class="submit" id="submitBtn">Confirm &amp; Initialize</button>
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem('erp_token');
+  const companySelect = document.getElementById('companySelect');
+  const depotSelect = document.getElementById('depotSelect');
+  const yearSelect = document.getElementById('yearSelect');
+  const msg = document.getElementById('msg');
+  const form = document.getElementById('selectForm');
+
+  let accessList = [];
+
+  function decodeJwt(t) {
+    try {
+      const payload = t.split('.')[1];
+      const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+      return JSON.parse(json);
+    } catch (err) { return null; }
+  }
+
+  function uniqueBy(arr, keyFn) {
+    const seen = new Map();
+    arr.forEach(item => { const k = keyFn(item); if (!seen.has(k)) seen.set(k, item); });
+    return [...seen.values()];
+  }
+
+  function populateCompanies() {
+    const companies = uniqueBy(accessList.map(a => a.company), c => c.id);
+    companySelect.innerHTML = companies.map(c => `<option value="${c.id}">${c.companyName}</option>`).join('');
+    populateDepots();
+  }
+
+  function populateDepots() {
+    const companyId = Number(companySelect.value);
+    const depots = uniqueBy(
+      accessList.filter(a => a.company.id === companyId).map(a => a.depot),
+      d => d.id
+    );
+    depotSelect.innerHTML = depots.map(d => `<option value="${d.id}">${d.depotName}</option>`).join('');
+    depotSelect.disabled = depots.length === 0;
+    populateYears();
+  }
+
+  function populateYears() {
+    const companyId = Number(companySelect.value);
+    const depotId = Number(depotSelect.value);
+    const years = uniqueBy(
+      accessList.filter(a => a.company.id === companyId && a.depot.id === depotId).map(a => a.accountingYear),
+      y => y.id
+    );
+    yearSelect.innerHTML = years.map(y => `<option value="${y.id}">${y.yearLabel}</option>`).join('');
+    yearSelect.disabled = years.length === 0;
+  }
+
+  async function loadAccess() {
+    if (!token) { window.location.href = '/login.html'; return; }
+
+    const decoded = decodeJwt(token);
+    const username = decoded && decoded.sub ? decoded.sub : 'User';
+    document.getElementById('welcomeName').textContent = username;
+    document.getElementById('userName').textContent = username;
+
+    try {
+      const res = await fetch('/user-access/me', { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) throw new Error('Could not load your access list.');
+      accessList = await res.json();
+
+      if (accessList.length === 0) {
+        msg.className = 'msg error';
+        msg.textContent = 'No access is assigned to your account. Contact your admin.';
+        return;
+      }
+
+      populateCompanies();
+    } catch (err) {
+      msg.className = 'msg error';
+      msg.textContent = err.message || 'Something went wrong loading your access options.';
+    }
+  }
+
+  companySelect.addEventListener('change', populateDepots);
+  depotSelect.addEventListener('change', populateYears);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const companyId = Number(companySelect.value);
+    const depotId = Number(depotSelect.value);
+    const yearId = Number(yearSelect.value);
+
+    const chosen = accessList.find(a =>
+      a.company.id === companyId && a.depot.id === depotId && a.accountingYear.id === yearId
+    );
+    if (!chosen) {
+      msg.className = 'msg error';
+      msg.textContent = 'Please complete all three selections.';
+      return;
+    }
+    localStorage.setItem('erp_access', JSON.stringify(chosen));
+    window.location.href = '/dashboard.html';
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('erp_token');
+    localStorage.removeItem('erp_access');
+    window.location.href = '/login.html';
+  });
+
+  loadAccess();
+</script>
+</body>
+</html>

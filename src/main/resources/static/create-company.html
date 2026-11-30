@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP — Create User</title>
+<style>
+  :root {
+    --ink: #16202b; --ink-soft: #4c5b6b; --paper: #f6f7f9; --panel: #ffffff;
+    --line: #e2e6ea; --brand: #2f5d50; --brand-dark: #1f4238; --brand-tint: #e8f0ec;
+    --accent: #d8a24a; --danger: #b3432b;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+      --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+    --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", "Inter", Roboto, sans-serif; background: var(--paper); color: var(--ink); }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.6rem; border-bottom: 1px solid var(--line); background: var(--panel);
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+  header.topbar a { color: var(--ink-soft); text-decoration: none; font-size: 0.88rem; }
+  header.topbar h1 { font-size: 1.1rem; margin: 0; }
+
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 1.2rem; }
+
+  label { display: block; font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .field { margin-bottom: 1.1rem; }
+  input, select {
+    width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font-size: 0.95rem;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .assignment-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 0.6rem; align-items: end; margin-bottom: 1rem;
+  }
+  @media (max-width: 620px) { .assignment-row { grid-template-columns: 1fr; } }
+
+  button {
+    padding: 0.65rem 1rem; border-radius: 8px; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  }
+  button.add-btn { background: var(--brand-tint); color: var(--brand-dark); }
+  button.add-btn:hover { background: color-mix(in srgb, var(--brand-tint) 70%, var(--brand)); }
+  button.remove-btn { background: none; color: var(--danger); border: 1px solid var(--line); padding: 0.5rem 0.7rem; }
+  button.submit { width: 100%; background: var(--brand); color: #fff; padding: 0.8rem; font-size: 0.98rem; }
+  button.submit:hover { background: var(--brand-dark); }
+  button.submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .assigned-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+  .assigned-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.88rem;
+  }
+  .assigned-item button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.4rem; }
+
+  .hint { font-size: 0.8rem; color: var(--ink-soft); margin-top: -0.6rem; margin-bottom: 1rem; }
+  .msg { margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 8px; font-size: 0.9rem; display: none; }
+  .msg.error { display: block; background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+  .msg.ok { display: block; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand-dark); border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Create Company</h1>
+    <div class="wrap">
+    <form id="createcompanyForm">
+      <div class="card">
+        <h2>Company details</h2>
+        <div class="field">
+          <label for="companyName">Company Name</label>
+          <input id="companyName" type="text" required>
+        </div>
+
+      <button type="submit" class="submit" id="submitBtn">Create Company</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+
+        

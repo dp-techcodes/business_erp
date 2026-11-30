@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP — Create User</title>
+<style>
+  :root {
+    --ink: #16202b; --ink-soft: #4c5b6b; --paper: #f6f7f9; --panel: #ffffff;
+    --line: #e2e6ea; --brand: #2f5d50; --brand-dark: #1f4238; --brand-tint: #e8f0ec;
+    --accent: #d8a24a; --danger: #b3432b;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+      --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+    --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", "Inter", Roboto, sans-serif; background: var(--paper); color: var(--ink); }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.6rem; border-bottom: 1px solid var(--line); background: var(--panel);
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+  header.topbar a { color: var(--ink-soft); text-decoration: none; font-size: 0.88rem; }
+  header.topbar h1 { font-size: 1.1rem; margin: 0; }
+
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 1.2rem; }
+
+  label { display: block; font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .field { margin-bottom: 1.1rem; }
+  input, select {
+    width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font-size: 0.95rem;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .assignment-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 0.6rem; align-items: end; margin-bottom: 1rem;
+  }
+  @media (max-width: 620px) { .assignment-row { grid-template-columns: 1fr; } }
+
+  button {
+    padding: 0.65rem 1rem; border-radius: 8px; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  }
+  button.add-btn { background: var(--brand-tint); color: var(--brand-dark); }
+  button.add-btn:hover { background: color-mix(in srgb, var(--brand-tint) 70%, var(--brand)); }
+  button.remove-btn { background: none; color: var(--danger); border: 1px solid var(--line); padding: 0.5rem 0.7rem; }
+  button.submit { width: 100%; background: var(--brand); color: #fff; padding: 0.8rem; font-size: 0.98rem; }
+  button.submit:hover { background: var(--brand-dark); }
+  button.submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .assigned-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+  .assigned-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.88rem;
+  }
+  .assigned-item button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.4rem; }
+
+  .hint { font-size: 0.8rem; color: var(--ink-soft); margin-top: -0.6rem; margin-bottom: 1rem; }
+  .msg { margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 8px; font-size: 0.9rem; display: none; }
+  .msg.error { display: block; background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+  .msg.ok { display: block; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand-dark); border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Create User</h1>
+    <a href="/dashboard.html">← Back to dashboard</a>
+  </header>
+
+  <div class="wrap">
+    <form id="createUserForm">
+      <div class="card">
+        <h2>User details</h2>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" required>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" required>
+          </div>
+          <div class="field">
+            <label for="role">Role</label>
+            <select id="role" required></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" required>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Access assignment</h2>
+        <div class="hint">At least one Company / Depot / Financial Year combination is required.</div>
+
+        <div class="assignment-row">
+          <div>
+            <label for="assignCompany">Company</label>
+            <select id="assignCompany"></select>
+          </div>
+          <div>
+            <label for="assignDepot">Depot</label>
+            <select id="assignDepot"></select>
+          </div>
+          <div>
+            <label for="assignYear">Financial Year</label>
+            <select id="assignYear"></select>
+          </div>
+          <button type="button" class="add-btn" id="addAssignmentBtn">Add</button>
+        </div>
+
+        <div class="assigned-list" id="assignedList"></div>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">Create user</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+<script>
+  const token = localStorage.getItem('erp_token');
+  if (!token) window.location.href = '/login.html';
+  const authHeaders = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  const roleSelect = document.getElementById('role');
+  const assignCompany = document.getElementById('assignCompany');
+  const assignDepot = document.getElementById('assignDepot');
+  const assignYear = document.getElementById('assignYear');
+  const assignedList = document.getElementById('assignedList');
+  const msg = document.getElementById('msg');
+  const submitBtn = document.getElementById('submitBtn');
+
+  let companies = [];
+  let depotsCache = {};
+  let yearsCache = {};
+  let assignments = []; // { companyId, companyName, depotId, depotName, yearId, yearLabel }
+
+  async function loadInitialData() {
+    const [rolesRes, companiesRes] = await Promise.all([
+      fetch('/roles', { headers: authHeaders }),
+      fetch('/companies', { headers: authHeaders })
+    ]);
+    const roles = await rolesRes.json();
+    companies = await companiesRes.json();
+
+    roleSelect.innerHTML = roles.map(r => `<option value="${r.id}">${r.roleName}</option>`).join('');
+    assignCompany.innerHTML = companies.map(c => `<option value="${c.id}">${c.companyName}</option>`).join('');
+
+    if (companies.length > 0) await loadDepotsAndYears(companies[0].id);
+  }
+
+  async function loadDepotsAndYears(companyId) {
+    if (!depotsCache[companyId]) {
+      const res = await fetch('/depots/company/' + companyId, { headers: authHeaders });
+      depotsCache[companyId] = await res.json();
+    }
+    if (!yearsCache[companyId]) {
+      const res = await fetch('/accounting-years/company/' + companyId, { headers: authHeaders });
+      yearsCache[companyId] = await res.json();
+    }
+    assignDepot.innerHTML = depotsCache[companyId].map(d => `<option value="${d.id}">${d.depotName}</option>`).join('');
+    assignYear.innerHTML = yearsCache[companyId].map(y => `<option value="${y.id}">${y.yearLabel}</option>`).join('');
+  }
+
+  assignCompany.addEventListener('change', () => loadDepotsAndYears(Number(assignCompany.value)));
+
+  function renderAssignedList() {
+    assignedList.innerHTML = assignments.map((a, i) => `
+      <div class="assigned-item">
+        <span>${a.companyName} — ${a.depotName} — ${a.yearLabel}</span>
+        <button type="button" data-index="${i}" class="remove-assignment">Remove</button>
+      </div>
+    `).join('');
+    submitBtn.disabled = assignments.length === 0;
+
+    document.querySelectorAll('.remove-assignment').forEach(btn => {
+      btn.addEventListener('click', () => {
+        assignments.splice(Number(btn.dataset.index), 1);
+        renderAssignedList();
+      });
+    });
+  }
+
+  document.getElementById('addAssignmentBtn').addEventListener('click', () => {
+    const companyId = Number(assignCompany.value);
+    const depotId = Number(assignDepot.value);
+    const yearId = Number(assignYear.value);
+    if (!companyId || !depotId || !yearId) return;
+
+    const already = assignments.some(a => a.companyId === companyId && a.depotId === depotId && a.yearId === yearId);
+    if (already) return;
+
+    assignments.push({
+      companyId, companyName: assignCompany.selectedOptions[0].textContent,
+      depotId, depotName: assignDepot.selectedOptions[0].textContent,
+      yearId, yearLabel: assignYear.selectedOptions[0].textContent
+    });
+    renderAssignedList();
+  });
+
+  document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'msg';
+    msg.textContent = '';
+
+    if (assignments.length === 0) {
+      msg.className = 'msg error';
+      msg.textContent = 'Add at least one Company / Depot / Financial Year assignment.';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating…';
+
+    try {
+      const userBody = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        fullName: document.getElementById('fullName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        role: { id: Number(roleSelect.value) }
+      };
+
+      const userRes = await fetch('/users', {
+        method: 'POST', headers: authHeaders, body: JSON.stringify(userBody)
+      });
+      const userData = await userRes.json().catch(() => ({}));
+      if (!userRes.ok) throw new Error(userData.message || 'Could not create user.');
+
+      const userId = userData.id;
+
+      for (const a of assignments) {
+        const accessRes = await fetch('/user-access', {
+          method: 'POST', headers: authHeaders,
+          body: JSON.stringify({ userId, companyId: a.companyId, depotId: a.depotId, accountingYearId: a.yearId })
+        });
+        if (!accessRes.ok) {
+          const errData = await accessRes.json().catch(() => ({}));
+          throw new Error('User was created, but assigning access failed: ' + (errData.message || 'unknown error'));
+        }
+      }
+
+      msg.className = 'msg ok';
+      msg.textContent = 'User "' + userBody.username + '" created successfully with ' + assignments.length + ' access assignment(s).';
+      document.getElementById('createUserForm').reset();
+      assignments = [];
+      renderAssignedList();
+    } catch (err) {
+      msg.className = 'msg error';
+      msg.textContent = err.message || 'Something went wrong.';
+    } finally {
+      submitBtn.disabled = assignments.length === 0;
+      submitBtn.textContent = 'Create user';
+    }
+  });
+
+  loadInitialData();
+</script>
+</body>
+</html>

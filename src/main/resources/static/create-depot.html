@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP — Depot Master</title>
+<style>
+  :root {
+    --ink: #16202b; --ink-soft: #4c5b6b; --paper: #f6f7f9; --panel: #ffffff;
+    --line: #e2e6ea; --brand: #2f5d50; --brand-dark: #1f4238; --brand-tint: #e8f0ec;
+    --accent: #d8a24a; --danger: #b3432b;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+      --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+    --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", "Inter", Roboto, sans-serif; background: var(--paper); color: var(--ink); }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.6rem; border-bottom: 1px solid var(--line); background: var(--panel);
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+  header.topbar a { color: var(--ink-soft); text-decoration: none; font-size: 0.88rem; }
+  header.topbar h1 { font-size: 1.1rem; margin: 0; }
+
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 2rem 1.5rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 1.2rem; }
+
+  label { display: block; font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .field { margin-bottom: 1.1rem; }
+  input, select {
+    width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font-size: 0.95rem;
+  }
+  button.submit {
+    width: 100%; background: var(--brand); color: #fff; padding: 0.8rem; font-size: 0.98rem;
+    border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+  }
+  button.submit:hover { background: var(--brand-dark); }
+  button.submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+    padding: 0.6rem 0.9rem; font-size: 0.92rem;
+  }
+  .tag { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--brand-tint); color: var(--brand-dark); }
+  .tag.off { background: var(--line); color: var(--ink-soft); }
+  .empty { font-size: 0.9rem; color: var(--ink-soft); }
+
+  .msg { margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 8px; font-size: 0.9rem; display: none; }
+  .msg.error { display: block; background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+  .msg.ok { display: block; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand-dark); border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Depot Master</h1>
+    <a href="/dashboard.html">← Back to dashboard</a>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>Add depot</h2>
+      <form id="depotForm">
+        <div class="field">
+          <label for="companySelect">Company</label>
+          <select id="companySelect"></select>
+        </div>
+        <div class="field">
+          <label for="depotName">Depot name</label>
+          <input id="depotName" type="text" required>
+        </div>
+        <button type="submit" class="submit" id="submitBtn">Add depot</button>
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 id="listTitle">Depots</h2>
+      <div class="list" id="depotList"></div>
+    </div>
+  </div>
+
+<script>
+  const token = localStorage.getItem('erp_token');
+  if (!token) { window.location.href = '/login.html'; }
+  const authHeaders = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  const companySelect = document.getElementById('companySelect');
+  const depotName = document.getElementById('depotName');
+  const depotList = document.getElementById('depotList');
+  const listTitle = document.getElementById('listTitle');
+  const submitBtn = document.getElementById('submitBtn');
+  const msg = document.getElementById('msg');
+
+  let depots = [];
+
+  function showMsg(type, text) {
+    msg.className = 'msg ' + type;
+    msg.textContent = text;
+  }
+
+  function sessionExpired(res) {
+    if (res.status === 401) {
+      localStorage.removeItem('erp_token');
+      window.location.href = '/login.html';
+      return true;
+    }
+    return false;
+  }
+
+  function renderDepots() {
+    const company = companySelect.selectedOptions[0];
+    listTitle.textContent = 'Depots' + (company ? ' of ' + company.textContent : '');
+    depotList.innerHTML = '';
+
+    if (depots.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No depots yet for this company.';
+      depotList.appendChild(empty);
+      return;
+    }
+
+    depots.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      const name = document.createElement('span');
+      name.textContent = d.depotName;
+      const tag = document.createElement('span');
+      tag.className = 'tag' + (d.active ? '' : ' off');
+      tag.textContent = d.active ? 'Active' : 'Inactive';
+      row.append(name, tag);
+      depotList.appendChild(row);
+    });
+  }
+
+  async function loadDepots() {
+    const res = await fetch('/depots/company/' + companySelect.value, { headers: authHeaders });
+    if (sessionExpired(res)) return;
+    depots = res.ok ? await res.json() : [];
+    renderDepots();
+  }
+
+  async function loadCompanies() {
+    const res = await fetch('/companies', { headers: authHeaders });
+    if (sessionExpired(res)) return;
+    const companies = res.ok ? await res.json() : [];
+
+    companySelect.innerHTML = '';
+    companies.forEach(c => {
+      const option = document.createElement('option');
+      option.value = c.id;
+      option.textContent = c.companyName;
+      companySelect.appendChild(option);
+    });
+
+    if (companies.length === 0) {
+      showMsg('error', 'Create a company first (Master, then Company Master).');
+      submitBtn.disabled = true;
+      return;
+    }
+    await loadDepots();
+  }
+
+  companySelect.addEventListener('change', () => { msg.className = 'msg'; loadDepots(); });
+
+  document.getElementById('depotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'msg';
+
+    const name = depotName.value.trim();
+    if (!name) return;
+
+    if (depots.some(d => d.depotName.trim().toLowerCase() === name.toLowerCase())) {
+      showMsg('error', 'This company already has a depot with that name.');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Adding…';
+    try {
+      const res = await fetch('/depots/company/' + companySelect.value, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ depotName: name, active: true })
+      });
+      if (sessionExpired(res)) return;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Could not add the depot.');
+
+      showMsg('ok', 'Depot "' + name + '" added.');
+      depotName.value = '';
+      await loadDepots();
+    } catch (err) {
+      showMsg('error', err.message || 'Something went wrong.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Add depot';
+    }
+  });
+
+  if (token) { loadCompanies(); }
+</script>
+</body>
+</html>
