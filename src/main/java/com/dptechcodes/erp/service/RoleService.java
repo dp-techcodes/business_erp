@@ -1,8 +1,9 @@
 package com.dptechcodes.erp.service;
 
 import com.dptechcodes.erp.entity.Role;
-import com.dptechcodes.erp.repository.RoleRepository;
 import com.dptechcodes.erp.exception.ResourceAlreadyExistsException;
+import com.dptechcodes.erp.exception.ResourceNotFoundException;
+import com.dptechcodes.erp.repository.RoleRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,11 +18,14 @@ public class RoleService {
     }
 
     public Role saveRole(Role role) {
-
-        if (roleRepository.existsByRoleName(role.getRoleName())) {
+        String name = role.getRoleName() == null ? "" : role.getRoleName().trim();
+        if (roleRepository.existsByRoleName(name)) {
             throw new ResourceAlreadyExistsException("Role already exists");
         }
-
+        role.setRoleName(name);
+        if (role.getActive() == null) {
+            role.setActive(true);
+        }
         return roleRepository.save(role);
     }
 
@@ -30,25 +34,32 @@ public class RoleService {
     }
 
     public Role getRoleById(Long id) {
-        return roleRepository.findById(id).orElse(null);
+        return roleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found"));
     }
 
     public Role updateRole(Long id, Role role) {
+        Role existing = getRoleById(id);
 
-        Role existingRole = roleRepository.findById(id).orElse(null);
+        String name = role.getRoleName() == null ? "" : role.getRoleName().trim();
+        roleRepository.findByRoleName(name).ifPresent(other -> {
+            if (!other.getId().equals(id)) {
+                throw new ResourceAlreadyExistsException("A role with this name already exists");
+            }
+        });
 
-        if (existingRole != null) {
-            existingRole.setRoleName(role.getRoleName());
-            existingRole.setDescription(role.getDescription());
-            existingRole.setActive(role.getActive());
-
-            return roleRepository.save(existingRole);
+        existing.setRoleName(name);
+        existing.setDescription(role.getDescription());
+        if (role.getActive() != null) {
+            existing.setActive(role.getActive());
         }
-
-        return null;
+        return roleRepository.save(existing);
     }
 
     public void deleteRole(Long id) {
+        if (!roleRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Role not found");
+        }
         roleRepository.deleteById(id);
     }
 }
