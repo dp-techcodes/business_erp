@@ -25,6 +25,9 @@ public class ErpModule {
     @JoinColumn(name = "parent_id")
     private ErpModule parent;
 
+    // Position in the sidebar menu: smaller numbers come first
+    private Integer sortOrder = 0;
+
     @Column(nullable = false)
     private Boolean active = true;
 
@@ -41,6 +44,8 @@ public class ErpModule {
     public void setUrl(String url) { this.url = url; }
     public ErpModule getParent() { return parent; }
     public void setParent(ErpModule parent) { this.parent = parent; }
+    public Integer getSortOrder() { return sortOrder; }
+    public void setSortOrder(Integer sortOrder) { this.sortOrder = sortOrder; }
     public Boolean getActive() { return active; }
     public void setActive(Boolean active) { this.active = active; }
 }

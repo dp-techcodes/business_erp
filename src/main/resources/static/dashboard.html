@@ -298,6 +298,11 @@
     return a;
   }
 
+  // // Order modules by sequence number, then by id
+  function bySequence(a, b) {
+    return ((a.sortOrder ?? 0) - (b.sortOrder ?? 0)) || (a.id - b.id);
+  }
+
   // Build the sidebar menu from the modules table
   async function buildMenu() {
     const nav = document.getElementById('sideNav');
@@ -313,10 +318,10 @@
       const modules = (await res.json()).filter(m => m.active);
       const hasPage = m => typeof m.url === 'string' && m.url.startsWith('/');
 
-      modules.filter(m => !m.parent).sort((a, b) => a.id - b.id).forEach(top => {
+      modules.filter(m => !m.parent).sort(bySequence).forEach(top => {
         const kids = modules
           .filter(m => m.parent && m.parent.id === top.id && hasPage(m))
-          .sort((a, b) => a.id - b.id);
+          .sort(bySequence);
 
         if (kids.length > 0) {
           const group = document.createElement('div');

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP — Module Master</title>
+<style>
+  :root {
+    --ink: #16202b; --ink-soft: #4c5b6b; --paper: #f6f7f9; --panel: #ffffff;
+    --line: #e2e6ea; --brand: #2f5d50; --brand-dark: #1f4238; --brand-tint: #e8f0ec;
+    --accent: #d8a24a; --danger: #b3432b;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+      --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #eef1f3; --ink-soft: #a9b4bf; --paper: #10151a; --panel: #161d24;
+    --line: #232c34; --brand: #6fae9b; --brand-dark: #4f8c7b; --brand-tint: #1a2620; --accent: #e6b969;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", "Inter", Roboto, sans-serif; background: var(--paper); color: var(--ink); }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.6rem; border-bottom: 1px solid var(--line); background: var(--panel);
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+  header.topbar a { color: var(--ink-soft); text-decoration: none; font-size: 0.88rem; }
+  header.topbar h1 { font-size: 1.1rem; margin: 0; }
+
+  .wrap { max-width: 52rem; margin: 0 auto; padding: 2rem 1.5rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 1.2rem; }
+
+  label { display: block; font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .field { margin-bottom: 1.1rem; }
+  .hint { font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.35rem; }
+  input, select {
+    width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font-size: 0.95rem;
+  }
+  select:disabled { opacity: 0.6; cursor: not-allowed; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+  .check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--ink); margin-bottom: 1.1rem; }
+  .check input { width: auto; }
+
+  .btn-row { display: flex; gap: 0.6rem; }
+  button.submit {
+    flex: 1; background: var(--brand); color: #fff; padding: 0.8rem; font-size: 0.98rem;
+    border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+  }
+  button.submit:hover { background: var(--brand-dark); }
+  button.submit:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.secondary {
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+    padding: 0.8rem 1.2rem; border-radius: 8px; font-size: 0.95rem; cursor: pointer;
+  }
+  button.link { background: none; border: none; color: var(--brand); cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.4rem; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { text-align: left; color: var(--ink-soft); font-weight: 500; padding: 0.4rem; border-bottom: 1px solid var(--line); }
+  td { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.child td:first-child { padding-left: 1.6rem; }
+  .tag { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--brand-tint); color: var(--brand-dark); }
+  .tag.off { background: var(--line); color: var(--ink-soft); }
+  .tag.gap { margin-left: 0.4rem; }
+
+  .msg { margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 8px; font-size: 0.9rem; display: none; }
+  .msg.error { display: block; background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+  .msg.ok { display: block; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand-dark); border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Module Master</h1>
+    <a href="/dashboard.html">← Back to dashboard</a>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <h2 id="formTitle">Add module</h2>
+      <form id="moduleForm">
+        <div class="field">
+          <label for="moduleName">Module name</label>
+          <input id="moduleName" type="text" required>
+        </div>
+        <div class="field">
+          <label for="moduleUrl">Route (page address)</label>
+          <input id="moduleUrl" type="text" placeholder="/create-user.html">
+          <div class="hint">Leave empty for a group that only holds other modules, such as Master.</div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="parentSelect">Parent module</label>
+            <select id="parentSelect"></select>
+            <div class="hint" id="parentHint"></div>
+          </div>
+          <div class="field">
+            <label for="sortOrder">Sequence</label>
+            <input id="sortOrder" type="number" min="0" step="1" value="0">
+            <div class="hint">Smaller numbers appear first in the menu.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <input id="description" type="text">
+        </div>
+        <label class="check"><input id="activeBox" type="checkbox" checked> Active (shown in the menu)</label>
+        <div class="btn-row">
+          <button type="submit" class="submit" id="submitBtn">Add module</button>
+          <button type="button" class="secondary" id="cancelBtn" hidden>Cancel</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>All modules</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Module</th><th>Route</th><th>Seq</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="moduleRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const token = localStorage.getItem('erp_token');
+  if (!token) { window.location.href = '/login.html'; }
+  const authHeaders = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  const form = document.getElementById('moduleForm');
+  const formTitle = document.getElementById('formTitle');
+  const nameInput = document.getElementById('moduleName');
+  const urlInput = document.getElementById('moduleUrl');
+  const parentSelect = document.getElementById('parentSelect');
+  const parentHint = document.getElementById('parentHint');
+  const sortInput = document.getElementById('sortOrder');
+  const descInput = document.getElementById('description');
+  const activeBox = document.getElementById('activeBox');
+  const submitBtn = document.getElementById('submitBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const rows = document.getElementById('moduleRows');
+  const msg = document.getElementById('msg');
+
+  let modules = [];
+  let editingId = null;
+
+  function showMsg(type, text) {
+    msg.className = 'msg ' + type;
+    msg.textContent = text;
+  }
+
+  function sessionExpired(res) {
+    if (res.status === 401) {
+      localStorage.removeItem('erp_token');
+      window.location.href = '/login.html';
+      return true;
+    }
+    return false;
+  }
+
+  function bySequence(a, b) {
+    return ((a.sortOrder ?? 0) - (b.sortOrder ?? 0)) || (a.id - b.id);
+  }
+
+  function hasChildren(m) {
+    return modules.some(x => x.parent && x.parent.id === m.id);
+  }
+
+  function renderParentOptions(selectedId) {
+    parentSelect.innerHTML = '';
+    const none = document.createElement('option');
+    none.value = '';
+    none.textContent = 'None (top-level)';
+    parentSelect.appendChild(none);
+
+    modules.filter(m => !m.parent && m.id !== editingId).sort(bySequence).forEach(m => {
+      const option = document.createElement('option');
+      option.value = m.id;
+      option.textContent = m.moduleName;
+      parentSelect.appendChild(option);
+    });
+
+    const editing = modules.find(m => m.id === editingId);
+    const locked = !!editing && hasChildren(editing);
+    parentSelect.disabled = locked;
+    parentHint.textContent = locked ? 'This module has sub-modules, so it stays top-level.' : '';
+    parentSelect.value = selectedId ? String(selectedId) : '';
+  }
+
+  function renderRows() {
+    rows.innerHTML = '';
+
+    const addRow = (m, isChild) => {
+      const tr = document.createElement('tr');
+      if (isChild) tr.className = 'child';
+
+      [m.moduleName, m.url || '—', String(m.sortOrder ?? 0)].forEach(text => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+
+      const statusTd = document.createElement('td');
+      const tag = document.createElement('span');
+      tag.className = 'tag' + (m.active ? '' : ' off');
+      tag.textContent = m.active ? 'Active' : 'Inactive';
+      statusTd.appendChild(tag);
+      if (!m.url && !hasChildren(m)) {
+        const note = document.createElement('span');
+        note.className = 'tag off gap';
+        note.textContent = 'No page yet';
+        statusTd.appendChild(note);
+      }
+      tr.appendChild(statusTd);
+
+      const actionTd = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'link';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => startEdit(m.id));
+      actionTd.appendChild(editBtn);
+      tr.appendChild(actionTd);
+
+      rows.appendChild(tr);
+    };
+
+    modules.filter(m => !m.parent).sort(bySequence).forEach(top => {
+      addRow(top, false);
+      modules.filter(m => m.parent && m.parent.id === top.id).sort(bySequence).forEach(kid => addRow(kid, true));
+    });
+  }
+
+  function startEdit(id) {
+    const m = modules.find(x => x.id === id);
+    if (!m) return;
+    editingId = id;
+    formTitle.textContent = 'Edit module';
+    submitBtn.textContent = 'Save changes';
+    cancelBtn.hidden = false;
+    nameInput.value = m.moduleName;
+    urlInput.value = m.url || '';
+    sortInput.value = m.sortOrder ?? 0;
+    descInput.value = m.description || '';
+    activeBox.checked = !!m.active;
+    renderParentOptions(m.parent ? m.parent.id : null);
+    msg.className = 'msg';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    editingId = null;
+    formTitle.textContent = 'Add module';
+    submitBtn.textContent = 'Add module';
+    cancelBtn.hidden = true;
+    form.reset();
+    sortInput.value = 0;
+    activeBox.checked = true;
+    renderParentOptions(null);
+  }
+
+  async function loadModules() {
+    const res = await fetch('/modules', { headers: authHeaders });
+    if (sessionExpired(res)) return;
+    modules = res.ok ? await res.json() : [];
+    renderParentOptions(parentSelect.value);
+    renderRows();
+  }
+
+  cancelBtn.addEventListener('click', () => {
+    msg.className = 'msg';
+    resetForm();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'msg';
+
+    const name = nameInput.value.trim();
+    const url = urlInput.value.trim();
+    if (!name) return;
+
+    if (url && (!url.startsWith('/') || /\s/.test(url))) {
+      showMsg('error', 'The route must start with / and have no spaces, for example /create-user.html.');
+      return;
+    }
+    if (modules.some(m => m.id !== editingId && m.moduleName.trim().toLowerCase() === name.toLowerCase())) {
+      showMsg('error', 'A module with this name already exists.');
+      return;
+    }
+
+    const body = {
+      moduleName: name,
+      description: descInput.value.trim() || null,
+      url: url || null,
+      parent: parentSelect.value ? { id: Number(parentSelect.value) } : null,
+      sortOrder: Number(sortInput.value) || 0,
+      active: activeBox.checked
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+    try {
+      const res = await fetch(editingId ? '/modules/' + editingId : '/modules', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: authHeaders,
+        body: JSON.stringify(body)
+      });
+      if (sessionExpired(res)) return;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Could not save the module.');
+
+      const wasEditing = editingId !== null;
+      resetForm();
+      await loadModules();
+      showMsg('ok', 'Module "' + name + '" ' + (wasEditing ? 'updated.' : 'added.') + ' Reload the dashboard to see the menu change.');
+    } catch (err) {
+      showMsg('error', err.message || 'Something went wrong.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = editingId ? 'Save changes' : 'Add module';
+    }
+  });
+
+  if (token) { loadModules(); }
+</script>
+</body>
+</html>

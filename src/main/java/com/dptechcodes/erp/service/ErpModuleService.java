@@ -30,6 +30,9 @@ public class ErpModuleService {
             throw new ResourceAlreadyExistsException("Module already exists");
         }
         erpModule.setParent(resolveParent(erpModule.getParent()));
+        if (erpModule.getSortOrder() == null) {
+            erpModule.setSortOrder(0);
+        }
         return erpModuleRepository.save(erpModule);
     }
 
@@ -44,10 +47,18 @@ public class ErpModuleService {
 
     public ErpModule updateModule(Long id, ErpModule erpModule) {
         ErpModule existing = getModuleById(id);
+
+        erpModuleRepository.findByModuleName(erpModule.getModuleName()).ifPresent(other -> {
+            if (!other.getId().equals(id)) {
+                throw new ResourceAlreadyExistsException("A module with this name already exists");
+            }
+        });
+
         existing.setModuleName(erpModule.getModuleName());
         existing.setDescription(erpModule.getDescription());
         existing.setUrl(erpModule.getUrl());
         existing.setParent(resolveParent(erpModule.getParent()));
+        existing.setSortOrder(erpModule.getSortOrder() == null ? 0 : erpModule.getSortOrder());
         existing.setActive(erpModule.getActive());
         return erpModuleRepository.save(existing);
     }
