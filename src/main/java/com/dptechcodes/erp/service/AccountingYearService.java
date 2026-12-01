@@ -2,6 +2,7 @@ package com.dptechcodes.erp.service;
 
 import com.dptechcodes.erp.entity.AccountingYear;
 import com.dptechcodes.erp.entity.Company;
+import com.dptechcodes.erp.exception.ResourceAlreadyExistsException;
 import com.dptechcodes.erp.exception.ResourceNotFoundException;
 import com.dptechcodes.erp.repository.AccountingYearRepository;
 import com.dptechcodes.erp.repository.CompanyRepository;
@@ -23,6 +24,15 @@ public class AccountingYearService {
     public AccountingYear saveAccountingYear(Long companyId, AccountingYear accountingYear) {
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
+
+        String label = accountingYear.getYearLabel() == null ? "" : accountingYear.getYearLabel().trim();
+        boolean exists = accountingYearRepository.findByCompanyId(companyId).stream()
+                .anyMatch(y -> y.getYearLabel().trim().equalsIgnoreCase(label));
+        if (exists) {
+            throw new ResourceAlreadyExistsException("This company already has the financial year " + label);
+        }
+
+        accountingYear.setYearLabel(label);
         accountingYear.setCompany(company);
         return accountingYearRepository.save(accountingYear);
     }
